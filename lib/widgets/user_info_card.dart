@@ -14,7 +14,7 @@ class UserInfoCard extends StatelessWidget {
       child: Column(
         children: [
           ListTile(
-            leading: CircleAvatar(child: Text(user.name[0])),
+            leading: CircleAvatar(child: Text(user.name.isEmpty ? '?' : user.name[0])),
             title: Text(user.name),
             subtitle: Text('@${user.username}'),
           ),
