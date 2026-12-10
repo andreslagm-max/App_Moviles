@@ -55,6 +55,7 @@ test/                          # Pruebas de modelos y de TaskCard
 | Tecnología / paquete | Uso |
 | ----- | ----- |
 | Dart 3 / Flutter (Material 3) | Lenguaje y framework |
+| [`material_ui`](https://pub.dev/packages/material_ui) | Widgets de Material Design (reemplaza a `flutter/material.dart` desde Flutter 3.47) |
 | [`http`](https://pub.dev/packages/http) | Peticiones a la API REST |
 | [`provider`](https://pub.dev/packages/provider) | Gestión de estado (tema de investigación) |
 | [`shared_preferences`](https://pub.dev/packages/shared_preferences) | Persistencia local |
