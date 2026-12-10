@@ -7,7 +7,12 @@ void main() {
   testWidgets('TaskCard muestra el título y avisa al tocar favorito',
       (tester) async {
     var toggled = false;
-    const task = Task(id: 1, userId: 3, title: 'Tarea de prueba', completed: false);
+    const task = Task(
+      id: 1,
+      userId: 3,
+      title: 'Tarea de prueba',
+      completed: false,
+    );
 
     await tester.pumpWidget(
       MaterialApp(
