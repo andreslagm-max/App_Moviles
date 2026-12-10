@@ -30,7 +30,7 @@ class TaskApp extends StatelessWidget {
     return MaterialApp(
       title: 'Gestor de Tareas',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
       home: const HomeScreen(),
     );
   }
