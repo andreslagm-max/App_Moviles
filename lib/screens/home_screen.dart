@@ -96,6 +96,7 @@ class HomeScreen extends StatelessWidget {
         return TaskCard(
           task: task,
           isFavorite: provider.isFavorite(task.id),
+          userName: provider.userName(task.userId),
           onTap: () => _openDetail(context, task),
           onFavoriteToggle: () => provider.toggleFavorite(task.id),
         );

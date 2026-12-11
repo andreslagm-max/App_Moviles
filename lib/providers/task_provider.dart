@@ -17,6 +17,7 @@ class TaskProvider extends ChangeNotifier {
   List<Task> _apiTasks = [];
   List<Task> _localTasks = [];
   Set<int> _favoriteIds = {};
+  Map<int, String> _userNames = {};
   bool _isLoading = false;
   String? _errorMessage;
   String _query = '';
@@ -43,6 +44,9 @@ class TaskProvider extends ChangeNotifier {
 
   bool isFavorite(int taskId) => _favoriteIds.contains(taskId);
 
+  /// Nombre del usuario para mostrar en las tarjetas; null si aún no se cargó.
+  String? userName(int userId) => _userNames[userId];
+
   /// Carga primero lo guardado en el dispositivo y luego la API.
   Future<void> init() async {
     _favoriteIds = await _storage.loadFavorites();
@@ -62,6 +66,9 @@ class TaskProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
+    // Los nombres se piden en paralelo con las tareas.
+    final namesFuture = _loadUserNames();
+
     try {
       _apiTasks = await _api.fetchTasks();
     } catch (e) {
@@ -70,8 +77,21 @@ class TaskProvider extends ChangeNotifier {
           'No se pudieron cargar las tareas. Revisa tu conexión e inténtalo de nuevo.';
     }
 
+    await namesFuture;
     _isLoading = false;
     notifyListeners();
+  }
+
+  /// Si falla, las tarjetas muestran "Usuario #id" y la lista sigue funcionando.
+  Future<void> _loadUserNames() async {
+    if (_userNames.isNotEmpty) return;
+
+    try {
+      final users = await _api.fetchUsers();
+      _userNames = {for (final user in users) user.id: user.name};
+    } catch (e) {
+      debugPrint('Error al cargar nombres de usuario: $e');
+    }
   }
 
   void setQuery(String value) {

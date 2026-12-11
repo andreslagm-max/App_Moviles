@@ -28,7 +28,7 @@ Aplicación móvil en Flutter para consultar, buscar, filtrar y guardar tareas f
 
 ## 3. Funcionalidades implementadas
 
-- **Lista de tareas** (`GET /todos`) con `ListView.builder` y tarjetas reutilizables (`TaskCard`).
+- **Lista de tareas** (`GET /todos`) con `ListView.builder` y tarjetas reutilizables (`TaskCard`) que muestran el nombre del usuario asignado (`GET /users`); si los nombres no cargan, se muestra `Usuario #id`.
 - **Buscador** por título y **filtro** Todas / Pendientes / Completadas.
 - **Detalle de tarea** con los datos del usuario asignado (`GET /users/{id}`), recibiendo la tarea por argumento del `Navigator`.
 - **Favoritos**: marcar/desmarcar desde la lista o el detalle; pantalla propia de favoritos.
@@ -47,7 +47,7 @@ lib/
 ├── providers/                 # TaskProvider (ChangeNotifier)
 ├── screens/                   # Home, TaskDetail, Favorites, CreateTask
 └── widgets/                   # TaskCard, FilterBar, UserInfoCard, Loading/Error/EmptyView
-test/                          # Pruebas de modelos, ApiService, TaskCard y formulario de nueva tarea
+test/                          # Pruebas de modelos, ApiService, TaskProvider, TaskCard y formulario
 ```
 
 ## 4. Tecnologías y paquetes

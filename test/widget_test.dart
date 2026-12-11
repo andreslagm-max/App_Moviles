@@ -33,4 +33,31 @@ void main() {
     await tester.tap(find.byIcon(Icons.favorite_border));
     expect(toggled, isTrue);
   });
+
+  testWidgets('TaskCard muestra el nombre del usuario cuando se conoce',
+      (tester) async {
+    const task = Task(
+      id: 2,
+      userId: 3,
+      title: 'Tarea con nombre',
+      completed: true,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TaskCard(
+            task: task,
+            isFavorite: false,
+            userName: 'Clementine Bauch',
+            onTap: () {},
+            onFavoriteToggle: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Clementine Bauch · Completada'), findsOneWidget);
+    expect(find.textContaining('Usuario #'), findsNothing);
+  });
 }

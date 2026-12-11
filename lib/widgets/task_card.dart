@@ -10,10 +10,14 @@ class TaskCard extends StatelessWidget {
     required this.isFavorite,
     required this.onTap,
     required this.onFavoriteToggle,
+    this.userName,
   });
 
   final Task task;
   final bool isFavorite;
+
+  /// Nombre del usuario asignado; si es null se muestra "Usuario #id".
+  final String? userName;
   final VoidCallback onTap;
   final VoidCallback onFavoriteToggle;
 
@@ -31,7 +35,7 @@ class TaskCard extends StatelessWidget {
         ),
         title: Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis),
         subtitle: Text(
-          'Usuario #${task.userId} · '
+          '${userName ?? 'Usuario #${task.userId}'} · '
           '${task.completed ? 'Completada' : 'Pendiente'}',
         ),
         trailing: IconButton(

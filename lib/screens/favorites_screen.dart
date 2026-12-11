@@ -33,6 +33,7 @@ class FavoritesScreen extends StatelessWidget {
               return TaskCard(
                 task: task,
                 isFavorite: true,
+                userName: provider.userName(task.userId),
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
