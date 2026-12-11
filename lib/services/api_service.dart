@@ -38,6 +38,21 @@ class ApiService {
         .toList();
   }
 
+  /// Lista de los 10 usuarios de JSONPlaceholder, para elegir por nombre.
+  Future<List<User>> fetchUsers() async {
+    final response =
+        await _client.get(Uri.parse('$_baseUrl/users')).timeout(_timeout);
+
+    if (response.statusCode != 200) {
+      throw ApiException('Error ${response.statusCode} al cargar los usuarios');
+    }
+
+    final data = jsonDecode(response.body) as List<dynamic>;
+    return data
+        .map((item) => User.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<User> fetchUser(int id) async {
     final response =
         await _client.get(Uri.parse('$_baseUrl/users/$id')).timeout(_timeout);
