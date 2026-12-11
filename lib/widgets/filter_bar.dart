@@ -11,16 +11,20 @@ class FilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      children: [
-        for (final filter in TaskFilter.values)
-          ChoiceChip(
-            label: Text(filter.label),
-            selected: filter == selected,
-            onSelected: (_) => onChanged(filter),
-          ),
-      ],
+    return Semantics(
+      label: 'Filtros de estado de tareas',
+      child: Wrap(
+        spacing: 8,
+        children: [
+          for (final filter in TaskFilter.values)
+            ChoiceChip(
+              tooltip: 'Mostrar tareas: ${filter.label.toLowerCase()}',
+              label: Text(filter.label),
+              selected: filter == selected,
+              onSelected: (_) => onChanged(filter),
+            ),
+        ],
+      ),
     );
   }
 }
