@@ -9,7 +9,7 @@ Aplicación móvil en Flutter para consultar, buscar, filtrar y guardar tareas f
 | Campo | Detalle |
 | ----- | ----- |
 | Autor | `<Nombre Apellido>` |
-| Usuario de GitHub | `@<usuario>` |
+| Usuario de GitHub | `@andreslagm-max` |
 | Asignatura | Programación para Dispositivos Móviles (Programación IV) — Universidad Ecotec |
 | Docente | Gregorio Cruz |
 | Colaboradores | `@<compañero_B>`, `@<compañero_C>` |
@@ -67,8 +67,8 @@ test/                          # Pruebas de modelos y de TaskCard
 Requisitos: Flutter SDK estable y un emulador o dispositivo Android.
 
 ```bash
-git clone https://github.com/<usuario>/<repositorio>.git
-cd <repositorio>
+git clone https://github.com/andreslagm-max/App_Moviles.git
+cd App_Moviles
 flutter pub get
 flutter run
 ```
@@ -166,7 +166,7 @@ Ideas de mejora abiertas para los compañeros: *pull-to-refresh* en la lista, ma
 - **Para qué se usó:** generación de la versión inicial del proyecto: modelos, servicios, `TaskProvider`, pantallas, widgets, pruebas y borrador de este README.
 - **Prompts principales:** `<copiar aquí los 2–3 prompts reales que usaste>`
 - **Qué modifiqué / revisé:** `<describir los cambios, correcciones y pruebas que hiciste tú>`
-- **Commits asistidos por IA:** los commits iniciales del proyecto (`f9b0821` en adelante, ver `git log`).
+- **Commits asistidos por IA:** los commits iniciales del proyecto (`c26861b` en adelante, ver `git log`).
 
 ## 9. Enlaces
 
