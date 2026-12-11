@@ -22,19 +22,33 @@ class TaskProvider extends ChangeNotifier {
   String? _errorMessage;
   String _query = '';
   TaskFilter _filter = TaskFilter.all;
+  int? _selectedUserId;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   String get query => _query;
   TaskFilter get filter => _filter;
+  int? get selectedUserId => _selectedUserId;
+  Map<int, String> get availableUsers => Map.unmodifiable(_userNames);
 
   /// Las tareas creadas en el formulario aparecen primero.
   List<Task> get allTasks => [..._localTasks, ..._apiTasks];
+
+  int get totalTasksCount => allTasks.length;
+
+  int get completedTasksCount =>
+      allTasks.where((task) => task.completed).length;
+
+  int get pendingTasksCount => totalTasksCount - completedTasksCount;
+
+  double get completionProgress =>
+      totalTasksCount == 0 ? 0.0 : completedTasksCount / totalTasksCount;
 
   List<Task> get visibleTasks {
     final text = _query.toLowerCase();
     return allTasks
         .where((task) => _matchesFilter(task))
+        .where((task) => _selectedUserId == null || task.userId == _selectedUserId)
         .where((task) => task.title.toLowerCase().contains(text))
         .toList();
   }
@@ -96,6 +110,11 @@ class TaskProvider extends ChangeNotifier {
 
   void setQuery(String value) {
     _query = value;
+    notifyListeners();
+  }
+
+  void setSelectedUser(int? userId) {
+    _selectedUserId = userId;
     notifyListeners();
   }
 
