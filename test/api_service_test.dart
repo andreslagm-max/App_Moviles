@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gestor_tareas/services/api_service.dart';
@@ -30,6 +32,55 @@ void main() {
     expect(
       ApiService(client: client).fetchUsers(),
       throwsA(isA<ApiException>()),
+    );
+  });
+
+  test('fetchTasks convierte SocketException en ApiException descriptiva', () {
+    final client = MockClient((_) async {
+      throw const SocketException('Sin red');
+    });
+
+    expect(
+      ApiService(client: client).fetchTasks(),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          contains('Sin conexión a internet'),
+        ),
+      ),
+    );
+  });
+
+  test('fetchTasks convierte TimeoutException en ApiException descriptiva', () {
+    final client = MockClient((_) async {
+      throw TimeoutException('Tiempo agotado');
+    });
+
+    expect(
+      ApiService(client: client).fetchTasks(),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          contains('Tiempo de espera agotado'),
+        ),
+      ),
+    );
+  });
+
+  test('fetchUser convierte JSON invalido en ApiException descriptiva', () {
+    final client = MockClient((_) async => http.Response('no-es-json', 200));
+
+    expect(
+      ApiService(client: client).fetchUser(1),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          contains('Respuesta inválida'),
+        ),
+      ),
     );
   });
 }

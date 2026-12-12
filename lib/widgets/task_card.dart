@@ -24,27 +24,31 @@ class TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = task.completed ? Colors.green : Colors.orange;
+    final statusLabel = task.completed ? 'Completada' : 'Pendiente';
+    final assignedLabel = userName ?? 'Usuario #${task.userId}';
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(
-          task.completed ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: statusColor,
-        ),
-        title: Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: Text(
-          '${userName ?? 'Usuario #${task.userId}'} · '
-          '${task.completed ? 'Completada' : 'Pendiente'}',
-        ),
-        trailing: IconButton(
-          tooltip: isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos',
-          icon: Icon(
-            isFavorite ? Icons.favorite : Icons.favorite_border,
-            color: isFavorite ? Colors.red : null,
+    return Semantics(
+      container: true,
+      label: 'Tarea ${task.title}, asignada a $assignedLabel, estado $statusLabel',
+      child: Card(
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(
+            task.completed ? Icons.check_circle : Icons.radio_button_unchecked,
+            color: statusColor,
+            semanticLabel: statusLabel,
           ),
-          onPressed: onFavoriteToggle,
+          title: Text(task.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+          subtitle: Text('$assignedLabel · $statusLabel'),
+          trailing: IconButton(
+            tooltip: isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos',
+            icon: Icon(
+              isFavorite ? Icons.favorite : Icons.favorite_border,
+              color: isFavorite ? Colors.red : null,
+            ),
+            onPressed: onFavoriteToggle,
+          ),
         ),
       ),
     );
