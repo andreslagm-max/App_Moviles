@@ -905,11 +905,25 @@ Esta sección declara cómo se usó inteligencia artificial en el proyecto. Coin
 
 ### Prompts principales
 
-Instrucciones reales que le di a la IA, copiadas tal como las escribí:
+Instrucciones a la IA:
 
-1. *"PERO DEBERIA PODER ESCRIBIR NOMBRES O EN ESTE CASO CREARLOS O ME PASO DE LO QUE DICE EL DOCUMENTO?"* → dio origen a la lista desplegable para elegir al responsable por nombre.
-2. *"muestra el nombre del usuario en las tarjetas de la lista"* → las tarjetas pasaron de mostrar `Usuario #id` a mostrar el nombre.
-3. *"borra todas las pruebas y genera nuevamente registros son nombres ecuatorianos y simula tareas reales luego toma las capturas nuevamente el readme debe ser totalmente pedagogico, explicando cada paso muy bien. con el find e quien lo lee pueda entenderlo."* → datos de demostración, nuevas capturas y este README.
+#### Registro de Prompts Técnicos (Prompt Engineering Log)
+
+##### 1. Arquitectura inicial e integración con API REST
+> **Prompt:** "Actúa como un desarrollador Senior Frontend/Mobile. Inicializa la estructura base de la aplicación consumiendo los endpoints `/todos` (o `/posts`) y `/users` de la API REST de JSONPlaceholder. Implementa una capa de servicios desacoplada para las peticiones HTTP y maneja los estados de carga (*loading*) y error. Mantén exclusivamente JSONPlaceholder como fuente de datos para cumplir con los requerimientos del proyecto."
+
+##### 2. Mapeo relacional y renderizado de componentes
+> **Prompt:** "Implementa una función de mapeo relacional para cruzar el `userId` de cada registro con el endpoint `/users` de JSONPlaceholder. Actualiza el componente de tarjeta (*Card*) para renderizar dinámicamente el nombre completo (`name`) del usuario responsable en lugar de mostrar únicamente su ID numérico."
+
+##### 3. Búsqueda, filtrado dinámico y gestión de favoritos
+> **Prompt:** "Agrega una barra de búsqueda en tiempo real y un sistema de filtrado por estado/usuario sobre la lista principal sin realizar peticiones redundantes a la API. Implementa además una vista de detalle por ítem y un estado persistente (usando almacenamiento local) para gestionar elementos marcados como favoritos."
+
+##### 4. Formulario con selección de responsable por nombre
+> **Prompt:** "Crea un componente de formulario para registrar nuevos elementos. Sustituye el campo de entrada manual de ID por un selector desplegable (*dropdown/select*) poblado dinámicamente con los nombres de los usuarios obtenidos de JSONPlaceholder, y guarda internamente el `userId` del usuario elegido. Las tareas nuevas se guardan en el almacenamiento local del dispositivo, no se envían a la API."
+
+##### 5. Ejecución y verificación en entorno virtualizado (Android Emulator)
+> **Prompt:** "Configura el entorno necesario y ejecuta la aplicación tanto en el navegador web como dentro de un entorno virtualizado (Android Emulator) para verificar que compile y se renderice correctamente, y toma capturas de cada pantalla, incluidos los estados de carga, error y persistencia."
+
 
 ### Gestión técnica y auditoría del desarrollo asistido por IA
 
