@@ -8,12 +8,27 @@ import '../widgets/error_view.dart';
 import '../widgets/filter_bar.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/task_card.dart';
+import '../widgets/task_summary_card.dart';
+import '../widgets/user_filter_dropdown.dart';
 import 'create_task_screen.dart';
 import 'favorites_screen.dart';
 import 'task_detail_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _openDetail(BuildContext context, Task task) {
     Navigator.push(
@@ -30,6 +45,11 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Mis tareas'),
         actions: [
+          IconButton(
+            tooltip: 'Actualizar tareas',
+            icon: const Icon(Icons.refresh),
+            onPressed: provider.isLoading ? null : provider.loadTasks,
+          ),
           IconButton(
             tooltip: 'Ver favoritos',
             icon: const Icon(Icons.favorite),
@@ -50,17 +70,41 @@ class HomeScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
+          if (!provider.isLoading && provider.totalTasksCount > 0)
+            TaskSummaryCard(
+              total: provider.totalTasksCount,
+              completed: provider.completedTasksCount,
+              pending: provider.pendingTasksCount,
+              progress: provider.completionProgress,
+            ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
             child: TextField(
+              controller: _searchController,
               onChanged: provider.setQuery,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Buscar tarea...',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: provider.query.isNotEmpty
+                    ? IconButton(
+                        tooltip: 'Limpiar búsqueda',
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _searchController.clear();
+                          provider.setQuery('');
+                        },
+                      )
+                    : null,
+                border: const OutlineInputBorder(),
               ),
             ),
           ),
+          if (provider.availableUsers.isNotEmpty)
+            UserFilterDropdown(
+              users: provider.availableUsers,
+              selectedUserId: provider.selectedUserId,
+              onChanged: provider.setSelectedUser,
+            ),
           FilterBar(selected: provider.filter, onChanged: provider.setFilter),
           Expanded(child: _buildBody(context, provider)),
         ],
@@ -88,19 +132,23 @@ class HomeScreen extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 80),
-      itemCount: tasks.length,
-      itemBuilder: (context, index) {
-        final task = tasks[index];
-        return TaskCard(
-          task: task,
-          isFavorite: provider.isFavorite(task.id),
-          userName: provider.userName(task.userId),
-          onTap: () => _openDetail(context, task),
-          onFavoriteToggle: () => provider.toggleFavorite(task.id),
-        );
-      },
+    return RefreshIndicator(
+      onRefresh: provider.loadTasks,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 80),
+        itemCount: tasks.length,
+        itemBuilder: (context, index) {
+          final task = tasks[index];
+          return TaskCard(
+            task: task,
+            isFavorite: provider.isFavorite(task.id),
+            userName: provider.userName(task.userId),
+            onTap: () => _openDetail(context, task),
+            onFavoriteToggle: () => provider.toggleFavorite(task.id),
+          );
+        },
+      ),
     );
   }
 }
