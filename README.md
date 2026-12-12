@@ -46,11 +46,14 @@ Las capturas se tomaron en un **emulador de Android** (Pixel 8 con Android 16) c
     <td>
       <b>1. Inicio: la lista de tareas</b>
       <ul>
-        <li>Arriba está el título <b>Mis tareas</b> y un corazón que abre la pantalla de <b>Favoritos</b>.</li>
-        <li>El <b>buscador</b> filtra las tareas por título mientras escribes.</li>
+        <li>Arriba está el título <b>Mis tareas</b>, el botón <b>actualizar</b> (flecha circular) y un corazón que abre la pantalla de <b>Favoritos</b>.</li>
+        <li>La tarjeta <b>Resumen de tareas</b> muestra el total (206: las 200 de la API más las 6 creadas en la app), las completadas, las pendientes, el porcentaje de avance y una barra de progreso.</li>
+        <li>El <b>buscador</b> filtra las tareas por título mientras escribes. Cuando hay texto, aparece una <b>X</b> para borrarlo.</li>
+        <li><b>Filtrar por usuario</b> muestra solo las tareas de un responsable (ver captura 8).</li>
         <li>Los botones <b>Todas / Pendientes / Completadas</b> filtran por estado. La app recuerda el último filtro elegido.</li>
         <li>Cada <b>tarjeta</b> muestra el título, el nombre del responsable y el estado: círculo naranja = pendiente, check verde = completada.</li>
         <li>El <b>corazón</b> de cada tarjeta la marca o desmarca como favorita (en rojo = favorita).</li>
+        <li>Deslizar la lista hacia abajo la <b>recarga</b> (<i>pull-to-refresh</i>).</li>
         <li>Las tareas creadas por el usuario aparecen primero. El botón <b>Nueva tarea</b> abre el formulario.</li>
       </ul>
     </td>
@@ -104,6 +107,7 @@ Las capturas se tomaron en un **emulador de Android** (Pixel 8 con Android 16) c
       <b>6. Cargando</b>
       <ul>
         <li>Mientras la app espera la respuesta de internet, muestra un indicador que gira y el texto <i>Cargando tareas...</i>.</li>
+        <li>El botón de actualizar se ve gris (desactivado) y el resumen y el filtro por usuario se ocultan hasta que llegan los datos.</li>
       </ul>
     </td>
   </tr>
@@ -114,10 +118,31 @@ Las capturas se tomaron en un **emulador de Android** (Pixel 8 con Android 16) c
       <ul>
         <li>Captura tomada en <b>modo avión</b> (se ve el avión arriba a la derecha).</li>
         <li>Si no hay conexión, la app no se cierra ni se queda en blanco: explica el problema y ofrece el botón <b>Reintentar</b> para volver a pedir los datos.</li>
+        <li>El resumen cuenta solo 6 tareas: las creadas en la app, que están guardadas en el teléfono. Las 200 de la API no se pudieron descargar.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><img src="docs/capturas/filtro_usuario.png" width="280" alt="Lista filtrada por el usuario Ervin Howell"></td>
+    <td>
+      <b>8. Filtrar por usuario</b>
+      <ul>
+        <li>Al elegir <b>Ervin Howell</b> en <b>Filtrar por usuario</b>, la lista muestra solo sus tareas: la creada en la app (<i>Enviar reporte de ventas de Guayaquil</i>) y las suyas de la API.</li>
+        <li>Se combina con el buscador y con los filtros de estado. El resumen sigue mostrando el total general.</li>
+        <li>Para volver a ver todo, se elige <b>Todos los usuarios</b>.</li>
       </ul>
     </td>
   </tr>
 </table>
+
+### Prueba de persistencia
+
+La app guarda los favoritos en el teléfono. Esta secuencia lo demuestra:
+
+| 1. Marcar un favorito | 2. Cerrar la app | 3. Volver a abrirla |
+| ----- | ----- | ----- |
+| <img src="docs/capturas/persistencia_1_marcar.png" width="220" alt="Se marca como favorita la tarea de la bodega de Quito"> | <img src="docs/capturas/persistencia_2_cerrada.png" width="220" alt="La app cerrada, en la pantalla de inicio de Android"> | <img src="docs/capturas/persistencia_3_reabierta.png" width="220" alt="Al reabrir la app, el favorito sigue marcado"> |
+| Se marca como favorita *Revisar inventario de la bodega de Quito* (corazón rojo). | Se cierra la app por completo; se ve la pantalla de inicio de Android. | Al abrirla de nuevo, el corazón sigue en rojo: el favorito se guardó con `shared_preferences`. |
 
 ---
 
@@ -129,14 +154,19 @@ Las capturas se tomaron en un **emulador de Android** (Pixel 8 con Android 16) c
 | ----- | ----- | ----- |
 | Lista de tareas | Ver las 200 tareas que entrega la API (`GET /todos`) más las que creó | `lib/screens/home_screen.dart` |
 | Nombre del responsable | Ver en cada tarjeta quién es el responsable (`GET /users`) | `lib/widgets/task_card.dart` |
-| Buscador | Escribir parte de un título para encontrar tareas | `lib/providers/task_provider.dart` (`setQuery`) |
+| Buscador | Escribir parte de un título para encontrar tareas y borrarlo con la **X** | `lib/providers/task_provider.dart` (`setQuery`) |
 | Filtros | Ver todas, solo pendientes o solo completadas | `lib/widgets/filter_bar.dart` |
+| Filtro por usuario | Ver solo las tareas de un responsable *(PR #3)* | `lib/widgets/user_filter_dropdown.dart` |
+| Resumen de progreso | Ver el total, las completadas, las pendientes y el porcentaje de avance *(PR #3)* | `lib/widgets/task_summary_card.dart` |
+| Recargar la lista | Deslizar la lista hacia abajo o tocar el botón de actualizar *(PR #3)* | `lib/screens/home_screen.dart` |
 | Detalle | Ver la tarea completa y los datos de su responsable (`GET /users/{id}`) | `lib/screens/task_detail_screen.dart` |
 | Favoritos | Marcar tareas con un corazón y verlas en su propia pantalla | `lib/screens/favorites_screen.dart` |
 | Crear tarea | Llenar un formulario validado y elegir al responsable por nombre | `lib/screens/create_task_screen.dart` |
 | Carga y error | Ver un indicador mientras carga y un botón **Reintentar** si falla (en la lista, el detalle y el formulario) | `lib/widgets/loading_view.dart`, `lib/widgets/error_view.dart` |
 | Memoria del teléfono | Conservar favoritos, filtro y tareas creadas al cerrar la app | `lib/services/storage_service.dart` |
 | Estado compartido | Que todas las pantallas se actualicen a la vez | `lib/providers/task_provider.dart` |
+| Errores por tipo *(PR #4)* | Por dentro, `ApiService` distingue "sin internet", "tiempo agotado" y "respuesta inválida". Por ahora la pantalla sigue mostrando un mensaje general (ver la revisión del PR #4 en la [sección 7](#7-colaboración)). | `lib/services/api_service.dart` |
+| Accesibilidad *(PR #4)* | Los lectores de pantalla (como TalkBack) anuncian cada tarjeta, los filtros y los datos del usuario con etiquetas descriptivas | `task_card.dart`, `filter_bar.dart`, `user_info_card.dart` |
 
 ### 3.2 Conceptos básicos para entender el código
 
@@ -175,12 +205,14 @@ lib/
 ├── providers/                        # El "cerebro" de la app
 │   └── task_provider.dart            #   Guarda el estado y avisa a las pantallas
 ├── screens/                          # Las pantallas completas
-│   ├── home_screen.dart              #   Inicio: buscador, filtros y lista
+│   ├── home_screen.dart              #   Inicio: resumen, buscador, filtros y lista
 │   ├── task_detail_screen.dart       #   Detalle de una tarea y su usuario
 │   ├── favorites_screen.dart         #   Lista de favoritos
 │   └── create_task_screen.dart       #   Formulario de nueva tarea
 └── widgets/                          # Piezas reutilizables de pantalla
     ├── task_card.dart                #   Tarjeta de una tarea
+    ├── task_summary_card.dart        #   Resumen con barra de progreso (PR #3)
+    ├── user_filter_dropdown.dart     #   Lista para filtrar por usuario (PR #3)
     ├── filter_bar.dart               #   Botones de filtro
     ├── user_info_card.dart           #   Tarjeta con los datos del usuario
     ├── loading_view.dart             #   Indicador de "Cargando..."
@@ -275,18 +307,19 @@ Future<void> init() async {
 
 **Paso 3: se piden las tareas a internet** (`lib/services/api_service.dart`)
 
-`ApiService` hace la petición `GET /todos`. Si en 10 segundos no hay respuesta, se cancela. Si la API responde con un código distinto de `200` (que significa "todo bien"), se lanza un error controlado.
+`fetchTasks` pide `GET /todos` a través de `_getJson`, una función privada que comparten todas las peticiones. `_getJson` espera como máximo 10 segundos, revisa que la API responda con el código `200` (que significa "todo bien") y convierte el texto JSON en datos de Dart. Si algo falla, lanza un `ApiException` con un mensaje según el tipo de error: sin internet, tiempo agotado o respuesta inválida. Esta mejora llegó con el [PR #4](#pr-4-calidad-manejo-de-errores-y-accesibilidad).
 
 ```dart
 Future<List<Task>> fetchTasks() async {
-  final response =
-      await _client.get(Uri.parse('$_baseUrl/todos')).timeout(_timeout);
+  final data = await _getJson(
+    Uri.parse('$_baseUrl/todos'),
+    resourceName: 'las tareas',
+  );
 
-  if (response.statusCode != 200) {
-    throw ApiException('Error ${response.statusCode} al cargar las tareas');
+  if (data is! List<dynamic>) {
+    throw const ApiException('Formato inesperado al cargar las tareas');
   }
 
-  final data = jsonDecode(response.body) as List<dynamic>;
   return data
       .map((item) => Task.fromJson(item as Map<String, dynamic>))
       .toList();
@@ -357,39 +390,50 @@ final tasks = provider.visibleTasks;
 if (tasks.isEmpty) {
   return const EmptyView(...);                               // 3. sin resultados
 }
-return ListView.builder(...);                                // 4. la lista
+return RefreshIndicator(                                     // 4. la lista
+  onRefresh: provider.loadTasks,
+  child: ListView.builder(...),
+);
 ```
 
-`ListView.builder` solo construye las tarjetas que caben en la pantalla, así la app funciona rápido aunque haya cientos de tareas.
+`ListView.builder` solo construye las tarjetas que caben en la pantalla, así la app funciona rápido aunque haya cientos de tareas. El `RefreshIndicator` (agregado en el [PR #3](#pr-3-funcional-filtro-por-usuario-resumen-de-progreso-y-pull-to-refresh)) vuelve a llamar a `loadTasks` cuando el usuario desliza la lista hacia abajo.
 
 **Paso 7: cada tarea se dibuja con una `TaskCard`** (`lib/widgets/task_card.dart`)
 
 La tarjeta muestra el nombre del responsable. Si los nombres todavía no llegaron (o falló esa petición), muestra `Usuario #id` como respaldo:
 
 ```dart
-subtitle: Text(
-  '${userName ?? 'Usuario #${task.userId}'} · '
-  '${task.completed ? 'Completada' : 'Pendiente'}',
-),
+final statusLabel = task.completed ? 'Completada' : 'Pendiente';
+final assignedLabel = userName ?? 'Usuario #${task.userId}';
+// ...
+subtitle: Text('$assignedLabel · $statusLabel'),
 ```
+
+El operador `??` significa "si lo de la izquierda es `null`, usa lo de la derecha".
 
 ### 3.5 Cómo funciona cada funcionalidad por dentro
 
 #### Buscar y filtrar
 
-Cuando escribes en el buscador, se llama a `setQuery`. Cuando tocas un filtro, se llama a `setFilter`, que además lo guarda en el teléfono. La lista visible se calcula aplicando los dos al mismo tiempo:
+Cuando escribes en el buscador, se llama a `setQuery`. Cuando tocas un filtro de estado, se llama a `setFilter`, que además lo guarda en el teléfono. Cuando eliges un responsable, se llama a `setSelectedUser`. La lista visible se calcula aplicando las tres condiciones al mismo tiempo; una tarea solo aparece si cumple todas:
 
 ```dart
 List<Task> get visibleTasks {
   final text = _query.toLowerCase();
   return allTasks
-      .where((task) => _matchesFilter(task))                      // 1. filtro
-      .where((task) => task.title.toLowerCase().contains(text))   // 2. búsqueda
+      .where((task) => _matchesFilter(task))                                       // 1. estado
+      .where((task) => _selectedUserId == null || task.userId == _selectedUserId) // 2. usuario
+      .where((task) => task.title.toLowerCase().contains(text))                    // 3. búsqueda
       .toList();
 }
 ```
 
-`toLowerCase()` convierte todo a minúsculas para que "Quito" y "quito" se encuentren igual.
+- `toLowerCase()` convierte todo a minúsculas para que "Quito" y "quito" se encuentren igual.
+- `_selectedUserId == null` significa "no se eligió a nadie": en ese caso pasan las tareas de todos los usuarios.
+
+#### Ver el resumen y recargar la lista
+
+`TaskProvider` calcula los números del resumen a partir de todas las tareas: `totalTasksCount`, `completedTasksCount`, `pendingTasksCount` y `completionProgress` (completadas ÷ total). El widget `TaskSummaryCard` solo los dibuja. Recargar, ya sea deslizando la lista o con el botón de actualizar, vuelve a llamar a `loadTasks`. Los detalles están en el [PR #3](#pr-3-funcional-filtro-por-usuario-resumen-de-progreso-y-pull-to-refresh).
 
 #### Ver el detalle de una tarea
 
@@ -446,7 +490,7 @@ Endpoints de JSONPlaceholder que usa la app:
 | Petición | Qué devuelve | Dónde se usa |
 | ----- | ----- | ----- |
 | `GET /todos` | Las 200 tareas de ejemplo | Lista de inicio |
-| `GET /users` | Los 10 usuarios de ejemplo | Nombres en las tarjetas y lista del formulario |
+| `GET /users` | Los 10 usuarios de ejemplo | Nombres en las tarjetas, filtro por usuario y lista del formulario |
 | `GET /users/{id}` | Un usuario con todos sus datos | Pantalla de detalle |
 
 ---
@@ -551,15 +595,15 @@ flutter analyze   # revisa el código; lo esperado es "No issues found!"
 flutter test      # corre las pruebas; lo esperado es "All tests passed!"
 ```
 
-Las **pruebas automáticas** son pequeños programas que usan la app y comprueban que el resultado sea el esperado. Así, si un cambio rompe algo, se nota en segundos. El proyecto tiene 10 pruebas:
+Las **pruebas automáticas** son pequeños programas que usan la app y comprueban que el resultado sea el esperado. Así, si un cambio rompe algo, se nota en segundos. El proyecto tiene 15 pruebas:
 
-| Archivo | Qué comprueba |
-| ----- | ----- |
-| `test/models_test.dart` | Que `Task` y `User` conviertan bien el JSON, incluidos los datos anidados de dirección y empresa. |
-| `test/api_service_test.dart` | Que `fetchUsers` lea la lista de usuarios y lance un error controlado si la API no responde `200`. |
-| `test/task_provider_test.dart` | Que se carguen las tareas y los nombres, y que la lista funcione aunque falle la petición de usuarios. |
-| `test/widget_test.dart` | Que la tarjeta muestre el título, el nombre del responsable y avise al tocar el corazón. |
-| `test/create_task_screen_test.dart` | Que el formulario exija elegir un responsable y guarde la tarea con el `id` correcto. |
+| Archivo | Pruebas | Qué comprueba |
+| ----- | ----- | ----- |
+| `test/models_test.dart` | 2 | Que `Task` y `User` conviertan bien el JSON, incluidos los datos anidados de dirección y empresa. |
+| `test/api_service_test.dart` | 5 | Que `fetchUsers` lea la lista de usuarios y lance un error controlado si la API no responde `200`; y que los errores de sin conexión, tiempo agotado y JSON inválido se conviertan en mensajes claros (PR #4). |
+| `test/task_provider_test.dart` | 4 | Que se carguen las tareas y los nombres, que la lista funcione aunque falle la petición de usuarios, el filtro por usuario y el cálculo del resumen (PR #3). |
+| `test/widget_test.dart` | 2 | Que la tarjeta muestre el título, el nombre del responsable y avise al tocar el corazón. |
+| `test/create_task_screen_test.dart` | 2 | Que el formulario exija elegir un responsable y guarde la tarea con el `id` correcto. |
 
 Las pruebas **no usan internet**: con `MockClient` (del paquete `http`) se simulan las respuestas de la API. Así son rápidas y no fallan por problemas de conexión.
 
@@ -578,6 +622,8 @@ flutter install
 ```
 
 Para publicarlo en GitHub: en el repositorio ve a **Releases → Draft a new release**, crea una etiqueta (por ejemplo `v1.0.0`), adjunta el archivo `app-release.apk` y presiona **Publish release**.
+
+La versión actual ya está publicada: [Gestor de Tareas v1.0.0](https://github.com/andreslagm-max/App_Moviles/releases/tag/v1.0.0). Para instalarla en un teléfono Android, descarga el `.apk` desde el teléfono y ábrelo; Android pedirá permiso para instalar apps de origen desconocido.
 
 ### Problemas comunes
 
@@ -667,10 +713,10 @@ En un proyecto colaborativo, otras personas proponen mejoras al código sin toca
 
 | PR | Tipo | Autor | Issue | Estado |
 | ----- | ----- | ----- | ----- | ----- |
-| [#3 — feat: agregar filtro por usuario, tarjeta de resumen y pull-to-refresh](https://github.com/andreslagm-max/App_Moviles/pull/3) | Funcional | `@jmarmolejoecotec` | [#1](https://github.com/andreslagm-max/App_Moviles/issues/1) | Abierto, pendiente de revisión y merge |
-| [#4 — fix: mejorar manejo de errores en ApiService y accesibilidad de widgets](https://github.com/andreslagm-max/App_Moviles/pull/4) | Calidad | `@jmarmolejoecotec` | [#2](https://github.com/andreslagm-max/App_Moviles/issues/2) | Abierto, pendiente de revisión y merge |
+| [#3 — feat: agregar filtro por usuario, tarjeta de resumen y pull-to-refresh](https://github.com/andreslagm-max/App_Moviles/pull/3) | Funcional | `@jmarmolejoecotec` | [#1](https://github.com/andreslagm-max/App_Moviles/issues/1) (cerrado) | ✅ Merged el 12/12/2026 |
+| [#4 — fix: mejorar manejo de errores en ApiService y accesibilidad de widgets](https://github.com/andreslagm-max/App_Moviles/pull/4) | Calidad | `@jmarmolejoecotec` | [#2](https://github.com/andreslagm-max/App_Moviles/issues/2) (cerrado) | ✅ Merged el 12/12/2026 |
 
-> Los cambios de esta sección **todavía no están en `main`**: las capturas y la descripción de la [sección 3](#3-funcionalidades-implementadas) muestran la app sin ellos. Cuando se haga el merge de cada PR, las nuevas funciones pasarán a formar parte de la app.
+> Los dos PR se revisaron, se aprobaron y se integraron a `main` (*merge*) el 12 de diciembre de 2026. Al hacerlo, la línea `Closes #n` cerró automáticamente los issues #1 y #2. Sus funciones ya aparecen en las capturas de la [sección 2](#2-capturas) y en la [sección 3](#3-funcionalidades-implementadas).
 
 ### PR #3 (funcional): filtro por usuario, resumen de progreso y pull-to-refresh
 
@@ -716,6 +762,12 @@ double get completionProgress =>
 | `d28d55e` | feat(widgets): crear widgets TaskSummaryCard y UserFilterDropdown |
 | `76db10d` | feat(home): integrar pull-to-refresh, filtro por usuario y resumen en HomeScreen |
 | `e13a668` | test: agregar pruebas unitarias para filtro por usuario y estadisticas de progreso |
+
+**Revisión:** el PR recibió una [revisión aprobada con 3 comentarios](https://github.com/andreslagm-max/App_Moviles/pull/3#pullrequestreview-6315731172) sobre líneas concretas del código:
+
+1. Al deslizar para recargar, `loadTasks()` reemplaza la lista por la pantalla de carga y se ven dos indicadores seguidos. Se sugiere un método `refresh()` que no cambie `isLoading`.
+2. El usuario elegido en el filtro se pierde al cerrar la app. Se sugiere guardarlo en `StorageService`, igual que el filtro de estado.
+3. El resumen cuenta todas las tareas aunque haya filtros activos. Se sugiere calcularlo sobre `visibleTasks` o aclarar en el título que es un resumen general.
 
 ### PR #4 (calidad): manejo de errores y accesibilidad
 
@@ -769,15 +821,22 @@ try {
 | `81a698b` | refactor(accesibilidad): agregar Semantics y etiquetas descriptivas en widgets de tareas |
 | `c06d844` | test: agregar pruebas de errores de red, timeout y formato JSON en ApiService |
 
+**Revisión:** el PR recibió una [revisión aprobada con 2 comentarios](https://github.com/andreslagm-max/App_Moviles/pull/4#pullrequestreview-6315731453) sobre líneas concretas del código:
+
+1. Los mensajes nuevos de `ApiService` todavía no llegan a la pantalla, porque `TaskProvider` muestra siempre su mensaje fijo. Se sugiere mostrar `e.message` cuando el error sea un `ApiException`.
+2. En `TaskCard`, la etiqueta de `Semantics` se suma al texto del título y del subtítulo, y TalkBack podría leer la tarjeta dos veces. Se sugiere envolver esos textos en `ExcludeSemantics`.
+
 ### Verificación de los PR
 
-El 12 de diciembre de 2026 se descargó cada rama y se ejecutaron las mismas revisiones de la [sección 5, paso 8](#paso-8-revisar-la-calidad-y-correr-las-pruebas):
+Antes del merge (12 de diciembre de 2026) se descargó cada rama y se ejecutaron las mismas revisiones de la [sección 5, paso 8](#paso-8-revisar-la-calidad-y-correr-las-pruebas):
 
 | Revisión | PR #3 | PR #4 | Los dos juntos |
 | ----- | ----- | ----- | ----- |
 | `flutter analyze` | *No issues found!* | *No issues found!* | *No issues found!* |
 | `flutter test` | 12 de 12 pruebas pasan | 13 de 13 pruebas pasan | 15 de 15 pruebas pasan |
 | Conflictos con `main` | Ninguno | Ninguno | Ninguno (cambian archivos distintos) |
+
+Después del merge, la rama `main` también pasa `flutter analyze` sin problemas y las 15 pruebas.
 
 ### Requisitos de la rúbrica para cada PR
 
@@ -788,8 +847,8 @@ El 12 de diciembre de 2026 se descargó cada rama y se ejecutaron las mismas rev
 | 3 o más commits | ✅ 4 commits | ✅ 3 commits |
 | Descripción y `Closes #<n>` en el PR | ✅ | ✅ |
 | Capturas de antes y después en el PR | ⏳ La tabla está creada, faltan las imágenes | ⏳ Pendiente |
-| 2 o más comentarios de revisión con sugerencias concretas | ⏳ Pendiente | ⏳ Pendiente |
-| Merge a `main` | ⏳ Pendiente | ⏳ Pendiente |
+| 2 o más comentarios de revisión con sugerencias concretas | ✅ 3 comentarios | ✅ 2 comentarios |
+| Merge a `main` | ✅ 12/12/2026 | ✅ 12/12/2026 |
 
 ### Cómo proponer una mejora (paso a paso)
 
@@ -815,13 +874,14 @@ Este es el flujo que siguió `@jmarmolejoecotec` en el PR #3, y que sirve de gu�
 
 ### Ideas de mejora abiertas para los compañeros
 
+- Aplicar las sugerencias de la revisión de los PR #3 y #4: recargar sin ocultar la lista, guardar el filtro por usuario, mostrar en pantalla los mensajes de `ApiException` y evitar la doble lectura de TalkBack.
 - Marcar tareas como completadas localmente.
 - Compartir una tarea con otras apps.
 - Modo sin conexión con la última lista descargada.
 - Más pruebas del `TaskProvider` (búsqueda y favoritos).
 - Un título más legible en el detalle de las tareas creadas en la app (hoy muestra el `id` largo).
 
-*Pull-to-refresh* y las mejoras de accesibilidad con `Semantics` ya están propuestas en los PR #3 y #4.
+*Pull-to-refresh* y las mejoras de accesibilidad con `Semantics` ya se integraron con los PR #3 y #4.
 
 ---
 
@@ -878,5 +938,5 @@ git log --oneline
 ## 9. Enlaces
 
 - Repositorio: https://github.com/andreslagm-max/App_Moviles
-- APK: `<enlace a GitHub Releases>`
+- APK: [Gestor de Tareas v1.0.0 en GitHub Releases](https://github.com/andreslagm-max/App_Moviles/releases/tag/v1.0.0)
 - Video demo (2–3 min): `<enlace>`
