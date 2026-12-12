@@ -30,7 +30,7 @@ Este README está escrito como una **guía paso a paso**: explica qué hace la a
 | Usuario de GitHub | `@andreslagm-max` |
 | Asignatura | Programación para Dispositivos Móviles (Programación IV) — Universidad Ecotec |
 | Docente | Gregorio Cruz |
-| Colaboradores | Jonathan Marmolejo (`@jmarmolejoecotec`), `@<compañero_C>` |
+| Colaboradores | Jonathan Marmolejo (`@jmarmolejoecotec`); segundo colaborador por definir |
 
 ---
 
@@ -50,7 +50,7 @@ Las capturas se tomaron en un **emulador de Android** (Pixel 8 con Android 16) c
         <li>La tarjeta <b>Resumen de tareas</b> muestra el total (206: las 200 de la API más las 6 creadas en la app), las completadas, las pendientes, el porcentaje de avance y una barra de progreso.</li>
         <li>El <b>buscador</b> filtra las tareas por título mientras escribes. Cuando hay texto, aparece una <b>X</b> para borrarlo.</li>
         <li><b>Filtrar por usuario</b> muestra solo las tareas de un responsable (ver captura 8).</li>
-        <li>Los botones <b>Todas / Pendientes / Completadas</b> filtran por estado. La app recuerda el último filtro elegido.</li>
+        <li>Los botones <b>Todas / Pendientes / Completadas</b> filtran por estado. La app recuerda el último filtro de estado elegido; el filtro por usuario no se guarda al cerrar la app.</li>
         <li>Cada <b>tarjeta</b> muestra el título, el nombre del responsable y el estado: círculo naranja = pendiente, check verde = completada.</li>
         <li>El <b>corazón</b> de cada tarjeta la marca o desmarca como favorita (en rojo = favorita).</li>
         <li>Deslizar la lista hacia abajo la <b>recarga</b> (<i>pull-to-refresh</i>).</li>
@@ -238,6 +238,7 @@ flowchart TD
     SP[("shared_preferences<br/>en el teléfono")]
     UI --> W
     UI -- "lee y modifica el estado" --> P
+    UI -. "solo Detalle y Nueva tarea" .-> API
     P --> API
     P --> ST
     API -- "GET /todos, /users" --> JP
@@ -245,7 +246,7 @@ flowchart TD
     API -. "convierte el JSON en" .-> M
 ```
 
-**La regla de oro:** las pantallas **nunca** llaman directamente a internet ni a la memoria del teléfono. Siempre pasan por `TaskProvider`, y él usa los servicios. Así, si mañana cambia la API, solo hay que tocar `api_service.dart`.
+**La regla de oro:** el estado compartido (la lista, los favoritos y los filtros) vive solo en `TaskProvider`, y solo él usa la memoria del teléfono. Hay dos excepciones a propósito: `TaskDetailScreen` y `CreateTaskScreen` piden directamente a `ApiService` datos que solo necesitan ellas (los datos de un usuario y la lista de usuarios del formulario), con `context.read<ApiService>()`. Aun así, ninguna pantalla arma peticiones HTTP por su cuenta: si mañana cambia la API, solo hay que tocar `api_service.dart`.
 
 ### 3.4 Cómo viajan los datos: de la API a la pantalla
 
@@ -499,7 +500,7 @@ Endpoints de JSONPlaceholder que usa la app:
 
 Esta guía parte de cero. Si ya tienes Flutter y un emulador funcionando, salta al [paso 5](#paso-5-clonar-el-repositorio).
 
-> Versiones con las que se probó el proyecto: **Flutter 3.50.1** (Dart 3.14) y un emulador **Pixel 8 con Android 16 (API 36)**.
+> Versiones con las que se probó el proyecto: **Flutter 3.50.1 y 3.50.3** (Dart 3.14) y un emulador **Pixel 8 con Android 16 (API 36)**. El APK v1.0.0 y las capturas se generaron con Flutter 3.50.1.
 
 ### Paso 1: instalar Flutter
 
@@ -707,7 +708,7 @@ En un proyecto colaborativo, otras personas proponen mejoras al código sin toca
 | Colaborador | Permiso | Invitación |
 | ----- | ----- | ----- |
 | Jonathan Marmolejo (`@jmarmolejoecotec`) | Escritura (*write*): puede crear ramas y abrir PR | Aceptada |
-| `@<compañero_C>` | — | Pendiente |
+| Segundo colaborador (por definir) | — | Todavía no se ha enviado la invitación |
 
 ### Issues y pull requests recibidos
 
@@ -850,6 +851,20 @@ Después del merge, la rama `main` también pasa `flutter analyze` sin problemas
 | 2 o más comentarios de revisión con sugerencias concretas | ✅ 3 comentarios | ✅ 2 comentarios |
 | Merge a `main` | ✅ 12/12/2026 | ✅ 12/12/2026 |
 
+### Aportes enviados a otros repositorios
+
+Además de recibir PR, aporté al repositorio [CriptoTracker](https://github.com/jmarmolejoecotec/CriptoTracker) de Jonathan Marmolejo, una app de Flutter para seguir criptomonedas con la API de CoinGecko. Tengo permiso de escritura como colaborador.
+
+| PR | Tipo | Issue | Rama | Commits | Estado |
+| ----- | ----- | ----- | ----- | ----- | ----- |
+| [#3 — feat: agregar menú para ordenar el listado del mercado](https://github.com/jmarmolejoecotec/CriptoTracker/pull/3) | Funcional | [#1](https://github.com/jmarmolejoecotec/CriptoTracker/issues/1) | `feature/andreslagm-max-ordenar-mercado` | 4 | Abierto, pendiente de revisión y merge |
+| [#4 — fix: manejar ClientException en ServicioCoinGecko y agregar pruebas de los servicios](https://github.com/jmarmolejoecotec/CriptoTracker/pull/4) | Calidad | [#2](https://github.com/jmarmolejoecotec/CriptoTracker/issues/2) | `fix/andreslagm-max-errores-pruebas-servicios` | 3 | Abierto, pendiente de revisión y merge |
+
+- **PR #3 (funcional):** agrega un menú **Ordenar** en la pantalla del mercado con 6 criterios: ranking, mayor y menor precio, mayor subida y mayor caída en 24 h, y nombre. El orden se combina con la búsqueda y con los filtros existentes. Pasa de 5 a 12 pruebas.
+- **PR #4 (calidad):** corrige un error que mostraba en pantalla el texto técnico de `http.ClientException`, con la URL completa de la petición, y agrega pruebas para los dos servicios, que no tenían ninguna. Pasa de 5 a 15 pruebas.
+
+Los dos PR incluyen descripción, tabla de archivos cambiados y la línea `Closes #n`. Las capturas de antes y después ya están tomadas; falta agregar las imágenes a la descripción de cada PR. Cambian archivos distintos, así que pueden integrarse en cualquier orden.
+
 ### Cómo proponer una mejora (paso a paso)
 
 Este es el flujo que siguió `@jmarmolejoecotec` en el PR #3, y que sirve de guía para cualquier colaborador:
@@ -902,6 +917,8 @@ Esta sección declara cómo se usó inteligencia artificial en el proyecto. Coin
 3. **Entorno de trabajo:** instalación de Flutter, del SDK de Android y del emulador; ejecución de la app y generación del APK.
 4. **Datos de demostración y capturas:** creación de las tareas en español desde el formulario de la app en el emulador y toma de las capturas de este README.
 5. **Documentación:** redacción de este README como guía paso a paso, incluida la descripción y la verificación (`flutter analyze` y `flutter test`) de los PR recibidos.
+6. **Colaboración en este repositorio:** redacción de las revisiones (comentarios con sugerencias) de los PR #3 y #4, su merge, la publicación del APK en GitHub Releases y la regla de protección de `main`.
+7. **Aportes a otro repositorio:** los 2 issues y los 2 PR enviados a [CriptoTracker](https://github.com/jmarmolejoecotec/CriptoTracker), con su código, sus pruebas y sus capturas (ver la [sección 7](#7-colaboración)).
 
 ### Prompts principales
 
@@ -910,13 +927,13 @@ Instrucciones a la IA:
 #### Registro de Prompts Técnicos (Prompt Engineering Log)
 
 ##### 1. Arquitectura inicial e integración con API REST
-> **Prompt:** "Actúa como un desarrollador Senior Frontend/Mobile. Inicializa la estructura base de la aplicación consumiendo los endpoints `/todos` (o `/posts`) y `/users` de la API REST de JSONPlaceholder. Implementa una capa de servicios desacoplada para las peticiones HTTP y maneja los estados de carga (*loading*) y error. Mantén exclusivamente JSONPlaceholder como fuente de datos para cumplir con los requerimientos del proyecto."
+> **Prompt:** "Actúa como un desarrollador Senior Frontend/Mobile. Inicializa la estructura base de la aplicación consumiendo los endpoints `/todos` y `/users` de la API REST de JSONPlaceholder. Implementa una capa de servicios desacoplada para las peticiones HTTP y maneja los estados de carga (*loading*) y error. Mantén exclusivamente JSONPlaceholder como fuente de datos para cumplir con los requerimientos del proyecto."
 
 ##### 2. Mapeo relacional y renderizado de componentes
 > **Prompt:** "Implementa una función de mapeo relacional para cruzar el `userId` de cada registro con el endpoint `/users` de JSONPlaceholder. Actualiza el componente de tarjeta (*Card*) para renderizar dinámicamente el nombre completo (`name`) del usuario responsable en lugar de mostrar únicamente su ID numérico."
 
 ##### 3. Búsqueda, filtrado dinámico y gestión de favoritos
-> **Prompt:** "Agrega una barra de búsqueda en tiempo real y un sistema de filtrado por estado/usuario sobre la lista principal sin realizar peticiones redundantes a la API. Implementa además una vista de detalle por ítem y un estado persistente (usando almacenamiento local) para gestionar elementos marcados como favoritos."
+> **Prompt:** "Agrega una barra de búsqueda en tiempo real y un sistema de filtrado por estado (todas, pendientes y completadas) sobre la lista principal sin realizar peticiones redundantes a la API. Implementa además una vista de detalle por ítem y un estado persistente (usando almacenamiento local) para gestionar elementos marcados como favoritos."
 
 ##### 4. Formulario con selección de responsable por nombre
 > **Prompt:** "Crea un componente de formulario para registrar nuevos elementos. Sustituye el campo de entrada manual de ID por un selector desplegable (*dropdown/select*) poblado dinámicamente con los nombres de los usuarios obtenidos de JSONPlaceholder, y guarda internamente el `userId` del usuario elegido. Las tareas nuevas se guardan en el almacenamiento local del dispositivo, no se envían a la API."
@@ -927,18 +944,18 @@ Instrucciones a la IA:
 
 ### Gestión técnica y auditoría del desarrollo asistido por IA
 
-- **Definición de arquitectura y requerimientos funcional:** Establecí las especificaciones técnicas y los *prompts* de contexto para implementar el mapeo relacional del responsable por nombre, su renderizado en los componentes de tarjeta, la persistencia de la integración con la API REST de JSONPlaceholder (conforme a los criterios de evaluación) y la captura de evidencia en un entorno virtualizado (Android Emulator).
-- **Aseguramiento de calidad (QA) y pruebas funcionales:** Ejecuté pruebas manuales de extremo a extremo (*end-to-end*) tanto en entorno web como en el emulador móvil, validando el correcto funcionamiento del listado, búsqueda, filtrado dinámico, vista de detalle, gestión de estado en favoritos y validación de formularios.
+- **Definición de requerimientos funcionales:** Establecí los requerimientos y los *prompts* de contexto para implementar el mapeo relacional del responsable por nombre, su renderizado en los componentes de tarjeta, mantener la integración con la API REST de JSONPlaceholder (conforme a los criterios de evaluación) y la captura de evidencia en un entorno virtualizado (Android Emulator). La arquitectura por capas (modelos, servicios, `TaskProvider`, pantallas y widgets) proviene de la versión inicial generada con IA.
+- **Revisión funcional:** Revisé el funcionamiento de la app en el navegador y en el emulador móvil: listado, búsqueda, filtrado, vista de detalle, favoritos y formularios. La ejecución de las pruebas automáticas, la verificación de los PR y la toma de capturas las realizó el asistente de IA.
 - **Administración de control de acceso:** Configuré los permisos y añadí al colaborador en el repositorio remoto a través de GitHub.
-- **Revisión de código (*Code Review*) e integración:** Audité y validé cada *diff* y *commit* generado por el modelo de IA antes de autorizar su *push* al repositorio remoto.
-- **Flujo de trabajo *Human-in-the-Loop*:** La generación del código fuente fue delegada al asistente de IA mediante ingeniería de *prompts* iterativa. Mi rol se centró en la dirección técnica, definición de criterios de aceptación, depuración funcional y aprobación final de cada cambio.
+- **Aprobación e integración:** Aprobé cada cambio generado por la IA a partir de su resumen antes de subirlo al repositorio remoto. Algunas acciones las autoricé en bloque: las revisiones y el merge de los PR #3 y #4, la publicación del APK, la protección de `main` y los aportes a CriptoTracker.
+- **Flujo de trabajo *Human-in-the-Loop*:** La generación del código fuente fue delegada al asistente de IA mediante instrucciones iterativas. Mi rol se centró en decidir qué construir, definir criterios de aceptación, revisar el resultado y aprobar los cambios.
 
 ### Trazabilidad de commits asistidos por IA
 
-**El 100 %** del historial de confirmaciones del repositorio, desde el *commit* inicial (`c26861b`), fue desarrollado mediante generación asistida por IA bajo mi supervisión y publicado desde mi cuenta de GitHub. El historial completo puede auditarse ejecutando:
+**El 100 % de mis commits** en este repositorio, desde el *commit* inicial (`c26861b`), fue desarrollado mediante generación asistida por IA bajo mi supervisión y publicado desde mi cuenta de GitHub. Los 7 commits de los PR #3 y #4 son de Jonathan Marmolejo (`@jmarmolejoecotec`) y no forman parte de esta declaración. Mis commits pueden revisarse con:
 
 ```bash
-git log --oneline
+git log --oneline --author="andreslagm-max"
 ```
 
 ### Declaración
@@ -953,4 +970,4 @@ git log --oneline
 
 - Repositorio: https://github.com/andreslagm-max/App_Moviles
 - APK: [Gestor de Tareas v1.0.0 en GitHub Releases](https://github.com/andreslagm-max/App_Moviles/releases/tag/v1.0.0)
-- Video demo (2–3 min): `<enlace>`
+- Video demo (2–3 min): opcional. La rúbrica pide el APK **o** un video, y el APK ya está publicado.
