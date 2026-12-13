@@ -95,7 +95,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Tarea #${task.id}'),
+        // El ID de una tarea creada en el teléfono es un número muy largo.
+        title: Text(isLocal ? 'Mi tarea' : 'Tarea #${task.id}'),
         actions: [
           IconButton(
             tooltip: isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos',

@@ -24,6 +24,7 @@ void main() {
     tester,
   ) async {
     await openDetail(tester, 'Tarea del teléfono');
+    expect(find.text('Mi tarea'), findsOneWidget);
 
     await tester.tap(find.text('Marcar como completada'));
     await tester.pumpAndSettle();
@@ -82,6 +83,7 @@ void main() {
   testWidgets('las tareas de la API son de solo lectura', (tester) async {
     await openDetail(tester, 'Pagar proveedores');
 
+    expect(find.text('Tarea #2'), findsOneWidget);
     expect(find.byTooltip('Editar tarea'), findsNothing);
     expect(find.byTooltip('Borrar tarea'), findsNothing);
     expect(find.textContaining('Marcar como'), findsNothing);
