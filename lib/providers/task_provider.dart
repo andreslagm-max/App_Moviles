@@ -19,7 +19,9 @@ class TaskProvider extends ChangeNotifier {
   List<Task> _localTasks = [];
   Set<int> _favoriteIds = {};
   Map<int, String> _userNames = {};
-  bool _isLoading = false;
+
+  /// Empieza en true para no mostrar "No hay tareas" antes de la primera carga.
+  bool _isLoading = true;
   String? _errorMessage;
   String _query = '';
   TaskFilter _filter = TaskFilter.all;
