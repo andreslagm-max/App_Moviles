@@ -12,6 +12,16 @@ class Task {
     required this.completed,
   });
 
+  /// Copia de la tarea con los datos que cambiaron.
+  Task copyWith({int? userId, String? title, bool? completed}) {
+    return Task(
+      id: id,
+      userId: userId ?? this.userId,
+      title: title ?? this.title,
+      completed: completed ?? this.completed,
+    );
+  }
+
   factory Task.fromJson(Map<String, dynamic> json) {
     return Task(
       id: json['id'] as int,

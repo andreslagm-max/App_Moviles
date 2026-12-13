@@ -59,6 +59,17 @@ class TaskProvider extends ChangeNotifier {
   List<Task> get favoriteTasks =>
       allTasks.where((task) => _favoriteIds.contains(task.id)).toList();
 
+  /// Solo las tareas creadas en el teléfono se pueden cambiar o borrar.
+  bool isLocalTask(int taskId) => _localTasks.any((task) => task.id == taskId);
+
+  /// Versión actual de una tarea; null si ya no existe.
+  Task? findTask(int taskId) {
+    for (final task in allTasks) {
+      if (task.id == taskId) return task;
+    }
+    return null;
+  }
+
   /// Favoritos de la API que no se pueden mostrar porque falló la carga.
   int get hiddenFavoritesCount =>
       _errorMessage == null ? 0 : _favoriteIds.length - favoriteTasks.length;
@@ -151,6 +162,24 @@ class TaskProvider extends ChangeNotifier {
     _localTasks = [task, ..._localTasks];
     notifyListeners();
     await _storage.saveLocalTasks(_localTasks);
+  }
+
+  /// Reemplaza una tarea creada en el teléfono por su versión modificada.
+  Future<void> updateTask(Task updated) async {
+    _localTasks = [
+      for (final task in _localTasks) task.id == updated.id ? updated : task,
+    ];
+    notifyListeners();
+    await _storage.saveLocalTasks(_localTasks);
+  }
+
+  /// Borra una tarea creada en el teléfono y la quita de favoritos.
+  Future<void> deleteTask(int taskId) async {
+    _localTasks = _localTasks.where((task) => task.id != taskId).toList();
+    _favoriteIds.remove(taskId);
+    notifyListeners();
+    await _storage.saveLocalTasks(_localTasks);
+    await _storage.saveFavorites(_favoriteIds);
   }
 
   bool _matchesFilter(Task task) {

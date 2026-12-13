@@ -8,8 +8,11 @@ import '../services/api_service.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/user_info_card.dart';
+import 'create_task_screen.dart';
 
 /// Recibe la tarea seleccionada por constructor y consulta su usuario.
+/// Las tareas creadas en el teléfono también se pueden completar, editar y
+/// borrar; las de la API son de solo lectura.
 class TaskDetailScreen extends StatefulWidget {
   const TaskDetailScreen({super.key, required this.task});
 
@@ -28,19 +31,67 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     _loadUser();
   }
 
+  /// La tarea puede cambiar al editarla, por eso se busca la versión actual.
+  Task _currentTask(TaskProvider provider) =>
+      provider.findTask(widget.task.id) ?? widget.task;
+
   void _loadUser() {
-    _userFuture = context.read<ApiService>().fetchUser(widget.task.userId);
+    final task = _currentTask(context.read<TaskProvider>());
+    _userFuture = context.read<ApiService>().fetchUser(task.userId);
   }
 
   void _retry() {
     setState(_loadUser);
   }
 
+  Future<void> _edit(Task task) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CreateTaskScreen(task: task)),
+    );
+    if (!mounted) return;
+
+    final updated = _currentTask(context.read<TaskProvider>());
+    if (updated.userId != task.userId) setState(_loadUser);
+  }
+
+  Future<void> _delete(Task task) async {
+    final provider = context.read<TaskProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Borrar esta tarea?'),
+        content: const Text(
+          'Se quitará de este teléfono y no se podrá recuperar.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Borrar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    await provider.deleteTask(task.id);
+    messenger.showSnackBar(const SnackBar(content: Text('Tarea borrada')));
+    navigator.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final task = widget.task;
     final provider = context.watch<TaskProvider>();
+    final task = _currentTask(provider);
     final isFavorite = provider.isFavorite(task.id);
+    final isLocal = provider.isLocalTask(task.id);
 
     return Scaffold(
       appBar: AppBar(
@@ -51,6 +102,18 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
             onPressed: () => provider.toggleFavorite(task.id),
           ),
+          if (isLocal) ...[
+            IconButton(
+              tooltip: 'Editar tarea',
+              icon: const Icon(Icons.edit),
+              onPressed: () => _edit(task),
+            ),
+            IconButton(
+              tooltip: 'Borrar tarea',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _delete(task),
+            ),
+          ],
         ],
       ),
       body: ListView(
@@ -68,6 +131,20 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               label: Text(task.completed ? 'Completada' : 'Pendiente'),
             ),
           ),
+          if (isLocal) ...[
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: () => provider.updateTask(
+                task.copyWith(completed: !task.completed),
+              ),
+              icon: Icon(task.completed ? Icons.undo : Icons.check),
+              label: Text(
+                task.completed
+                    ? 'Marcar como pendiente'
+                    : 'Marcar como completada',
+              ),
+            ),
+          ],
           const SizedBox(height: 24),
           Text(
             'Usuario asignado',
