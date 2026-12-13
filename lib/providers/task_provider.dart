@@ -25,6 +25,9 @@ class TaskProvider extends ChangeNotifier {
   int? _selectedUserId;
 
   bool get isLoading => _isLoading;
+
+  /// Carga en la que aún no hay tareas de la API para mostrar.
+  bool get isFirstLoad => _isLoading && _apiTasks.isEmpty;
   String? get errorMessage => _errorMessage;
   String get query => _query;
   TaskFilter get filter => _filter;
