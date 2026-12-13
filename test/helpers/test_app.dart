@@ -60,7 +60,10 @@ Widget buildTestApp(FakeApi api) {
 }
 
 /// Texto que guarda la app cuando hay una tarea creada en el teléfono.
-String savedTask({int id = 1765000000000, String title = 'Tarea del teléfono'}) {
+String savedTask({
+  int id = 1765000000000,
+  String title = 'Tarea del teléfono',
+}) {
   return jsonEncode([
     {'id': id, 'userId': 1, 'title': title, 'completed': false},
   ]);

@@ -4,6 +4,7 @@ import '../models/task.dart';
 import '../models/task_filter.dart';
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
+import '../utils/search_text.dart';
 
 /// Estado compartido de la app: tareas, favoritos, búsqueda y filtro.
 /// Las pantallas lo leen con context.watch / Consumer y lo modifican
@@ -48,11 +49,11 @@ class TaskProvider extends ChangeNotifier {
       totalTasksCount == 0 ? 0.0 : completedTasksCount / totalTasksCount;
 
   List<Task> get visibleTasks {
-    final text = _query.toLowerCase();
+    final text = normalizeForSearch(_query);
     return allTasks
         .where((task) => _matchesFilter(task))
         .where((task) => _selectedUserId == null || task.userId == _selectedUserId)
-        .where((task) => task.title.toLowerCase().contains(text))
+        .where((task) => normalizeForSearch(task.title).contains(text))
         .toList();
   }
 
