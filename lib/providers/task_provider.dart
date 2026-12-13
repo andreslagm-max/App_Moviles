@@ -4,6 +4,7 @@ import '../models/task.dart';
 import '../models/task_filter.dart';
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
+import '../utils/search_text.dart';
 
 /// Estado compartido de la app: tareas, favoritos, búsqueda y filtro.
 /// Las pantallas lo leen con context.watch / Consumer y lo modifican
@@ -18,13 +19,18 @@ class TaskProvider extends ChangeNotifier {
   List<Task> _localTasks = [];
   Set<int> _favoriteIds = {};
   Map<int, String> _userNames = {};
-  bool _isLoading = false;
+
+  /// Empieza en true para no mostrar "No hay tareas" antes de la primera carga.
+  bool _isLoading = true;
   String? _errorMessage;
   String _query = '';
   TaskFilter _filter = TaskFilter.all;
   int? _selectedUserId;
 
   bool get isLoading => _isLoading;
+
+  /// Carga en la que aún no hay tareas de la API para mostrar.
+  bool get isFirstLoad => _isLoading && _apiTasks.isEmpty;
   String? get errorMessage => _errorMessage;
   String get query => _query;
   TaskFilter get filter => _filter;
@@ -45,16 +51,31 @@ class TaskProvider extends ChangeNotifier {
       totalTasksCount == 0 ? 0.0 : completedTasksCount / totalTasksCount;
 
   List<Task> get visibleTasks {
-    final text = _query.toLowerCase();
+    final text = normalizeForSearch(_query);
     return allTasks
         .where((task) => _matchesFilter(task))
         .where((task) => _selectedUserId == null || task.userId == _selectedUserId)
-        .where((task) => task.title.toLowerCase().contains(text))
+        .where((task) => normalizeForSearch(task.title).contains(text))
         .toList();
   }
 
   List<Task> get favoriteTasks =>
       allTasks.where((task) => _favoriteIds.contains(task.id)).toList();
+
+  /// Solo las tareas creadas en el teléfono se pueden cambiar o borrar.
+  bool isLocalTask(int taskId) => _localTasks.any((task) => task.id == taskId);
+
+  /// Versión actual de una tarea; null si ya no existe.
+  Task? findTask(int taskId) {
+    for (final task in allTasks) {
+      if (task.id == taskId) return task;
+    }
+    return null;
+  }
+
+  /// Favoritos de la API que no se pueden mostrar porque falló la carga.
+  int get hiddenFavoritesCount =>
+      _errorMessage == null ? 0 : _favoriteIds.length - favoriteTasks.length;
 
   bool isFavorite(int taskId) => _favoriteIds.contains(taskId);
 
@@ -144,6 +165,24 @@ class TaskProvider extends ChangeNotifier {
     _localTasks = [task, ..._localTasks];
     notifyListeners();
     await _storage.saveLocalTasks(_localTasks);
+  }
+
+  /// Reemplaza una tarea creada en el teléfono por su versión modificada.
+  Future<void> updateTask(Task updated) async {
+    _localTasks = [
+      for (final task in _localTasks) task.id == updated.id ? updated : task,
+    ];
+    notifyListeners();
+    await _storage.saveLocalTasks(_localTasks);
+  }
+
+  /// Borra una tarea creada en el teléfono y la quita de favoritos.
+  Future<void> deleteTask(int taskId) async {
+    _localTasks = _localTasks.where((task) => task.id != taskId).toList();
+    _favoriteIds.remove(taskId);
+    notifyListeners();
+    await _storage.saveLocalTasks(_localTasks);
+    await _storage.saveFavorites(_favoriteIds);
   }
 
   bool _matchesFilter(Task task) {

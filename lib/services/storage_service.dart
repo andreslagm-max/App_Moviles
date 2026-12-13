@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/task.dart';
@@ -14,7 +15,7 @@ class StorageService {
   Future<Set<int>> loadFavorites() async {
     final prefs = await SharedPreferences.getInstance();
     final ids = prefs.getStringList(_favoritesKey) ?? [];
-    return ids.map(int.parse).toSet();
+    return ids.map(int.tryParse).nonNulls.toSet();
   }
 
   Future<void> saveFavorites(Set<int> ids) async {
@@ -35,15 +36,22 @@ class StorageService {
     await prefs.setString(_filterKey, filterName);
   }
 
+  /// Si el texto guardado está dañado, devuelve una lista vacía para que la
+  /// app pueda seguir cargando las tareas de la API.
   Future<List<Task>> loadLocalTasks() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_localTasksKey);
     if (raw == null) return [];
 
-    final data = jsonDecode(raw) as List<dynamic>;
-    return data
-        .map((item) => Task.fromJson(item as Map<String, dynamic>))
-        .toList();
+    try {
+      final data = jsonDecode(raw) as List<dynamic>;
+      return data
+          .map((item) => Task.fromJson(item as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      debugPrint('Las tareas guardadas están dañadas: $e');
+      return [];
+    }
   }
 
   Future<void> saveLocalTasks(List<Task> tasks) async {

@@ -1,16 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../models/task.dart';
 import '../models/user.dart';
 import '../providers/task_provider.dart';
 import '../services/api_service.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 
-/// Formulario para crear una tarea local con validación.
+/// Formulario con validación para crear una tarea local o editar una existente.
 /// El usuario asignado se elige por nombre de la lista de GET /users.
 class CreateTaskScreen extends StatefulWidget {
-  const CreateTaskScreen({super.key});
+  const CreateTaskScreen({super.key, this.task});
+
+  /// Tarea que se edita; si es null, el formulario crea una nueva.
+  final Task? task;
 
   @override
   State<CreateTaskScreen> createState() => _CreateTaskScreenState();
@@ -22,9 +26,13 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
   late Future<List<User>> _usersFuture;
   int? _selectedUserId;
 
+  bool get _isEditing => widget.task != null;
+
   @override
   void initState() {
     super.initState();
+    _titleController.text = widget.task?.title ?? '';
+    _selectedUserId = widget.task?.userId;
     _loadUsers();
   }
 
@@ -61,13 +69,26 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
-    await context.read<TaskProvider>().addTask(
-      title: _titleController.text.trim(),
-      userId: _selectedUserId!,
-    );
+    final provider = context.read<TaskProvider>();
+    final title = _titleController.text.trim();
+    final userId = _selectedUserId!;
+
+    if (_isEditing) {
+      await provider.updateTask(
+        widget.task!.copyWith(title: title, userId: userId),
+      );
+    } else {
+      await provider.addTask(title: title, userId: userId);
+    }
 
     messenger.showSnackBar(
-      const SnackBar(content: Text('Tarea creada correctamente')),
+      SnackBar(
+        content: Text(
+          _isEditing
+              ? 'Tarea actualizada correctamente'
+              : 'Tarea creada correctamente',
+        ),
+      ),
     );
     navigator.pop();
   }
@@ -75,7 +96,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Nueva tarea')),
+      appBar: AppBar(title: Text(_isEditing ? 'Editar tarea' : 'Nueva tarea')),
       body: Form(
         key: _formKey,
         child: FutureBuilder<List<User>>(
@@ -87,6 +108,8 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                 TextFormField(
                   controller: _titleController,
                   validator: _validateTitle,
+                  // Si hay un error, desaparece en cuanto se corrige el título.
+                  autovalidateMode: AutovalidateMode.onUserInteractionIfError,
                   maxLength: 100,
                   decoration: const InputDecoration(
                     labelText: 'Título de la tarea',
@@ -100,7 +123,7 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                   // Solo se puede guardar cuando ya se cargaron los usuarios.
                   onPressed: snapshot.hasData ? _save : null,
                   icon: const Icon(Icons.save),
-                  label: const Text('Guardar tarea'),
+                  label: Text(_isEditing ? 'Guardar cambios' : 'Guardar tarea'),
                 ),
               ],
             );
