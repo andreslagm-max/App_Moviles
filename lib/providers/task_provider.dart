@@ -56,6 +56,10 @@ class TaskProvider extends ChangeNotifier {
   List<Task> get favoriteTasks =>
       allTasks.where((task) => _favoriteIds.contains(task.id)).toList();
 
+  /// Favoritos de la API que no se pueden mostrar porque falló la carga.
+  int get hiddenFavoritesCount =>
+      _errorMessage == null ? 0 : _favoriteIds.length - favoriteTasks.length;
+
   bool isFavorite(int taskId) => _favoriteIds.contains(taskId);
 
   /// Nombre del usuario para mostrar en las tarjetas; null si aún no se cargó.

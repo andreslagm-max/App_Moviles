@@ -7,6 +7,7 @@ import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/filter_bar.dart';
 import '../widgets/loading_view.dart';
+import '../widgets/offline_banner.dart';
 import '../widgets/task_card.dart';
 import '../widgets/task_summary_card.dart';
 import '../widgets/user_filter_dropdown.dart';
@@ -106,6 +107,13 @@ class _HomeScreenState extends State<HomeScreen> {
               onChanged: provider.setSelectedUser,
             ),
           FilterBar(selected: provider.filter, onChanged: provider.setFilter),
+          if (provider.errorMessage != null && provider.totalTasksCount > 0)
+            OfflineBanner(
+              message:
+                  'No se pudo actualizar la lista. Se muestran las tareas '
+                  'disponibles en el teléfono.',
+              onRetry: provider.loadTasks,
+            ),
           Expanded(child: _buildBody(context, provider)),
         ],
       ),
@@ -117,7 +125,10 @@ class _HomeScreenState extends State<HomeScreen> {
       return const LoadingView(message: 'Cargando tareas...');
     }
 
-    if (provider.errorMessage != null) {
+    final hasError = provider.errorMessage != null;
+
+    // Si hay tareas guardadas o ya cargadas, se muestran con un aviso.
+    if (hasError && provider.totalTasksCount == 0) {
       return ErrorView(
         message: provider.errorMessage!,
         onRetry: provider.loadTasks,
