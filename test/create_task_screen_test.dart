@@ -86,4 +86,17 @@ void main() {
     expect(provider.allTasks.first.userId, 2);
     expect(find.text('Tarea creada correctamente'), findsOneWidget);
   });
+
+  testWidgets('el error del título desaparece al corregirlo', (tester) async {
+    await openForm(tester);
+
+    await tester.enterText(find.byType(TextFormField).first, 'abc');
+    await tester.tap(find.text('Guardar tarea'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('al menos 5 caracteres'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).first, 'abcdef');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('al menos 5 caracteres'), findsNothing);
+  });
 }

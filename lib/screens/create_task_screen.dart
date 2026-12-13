@@ -108,6 +108,8 @@ class _CreateTaskScreenState extends State<CreateTaskScreen> {
                 TextFormField(
                   controller: _titleController,
                   validator: _validateTitle,
+                  // Si hay un error, desaparece en cuanto se corrige el título.
+                  autovalidateMode: AutovalidateMode.onUserInteractionIfError,
                   maxLength: 100,
                   decoration: const InputDecoration(
                     labelText: 'Título de la tarea',
